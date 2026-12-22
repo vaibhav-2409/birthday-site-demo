@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Happy Birthday Riya! (demo)</title>
+<meta name="robots" content="noindex">
+<style>
+  :root{--bg:#fff8f3;--fg:#2a1f1d;--muted:#7a6a66;--accent:#e0566f;--accent2:#f5a623;--card:#fff;--line:#f0dcd3}
+  *{box-sizing:border-box}
+  body{margin:0;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--fg)}
+  button{font:inherit;cursor:pointer}
+  .wrap{max-width:960px;margin:0 auto;padding:0 18px}
+  /* gate */
+  #gate{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(160deg,#ffd6dc,#fff0d6);z-index:10}
+  #gate form{background:#fff;padding:28px 26px;border-radius:16px;box-shadow:0 10px 40px #e0566f33;width:min(360px,90vw);text-align:center}
+  #gate h1{font-size:1.4rem;margin:0 0 6px}
+  #gate p{color:var(--muted);margin:0 0 16px;font-size:.95rem}
+  #gate input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;margin-bottom:10px}
+  .btn{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:10px 18px;font-weight:600}
+  .btn.alt{background:#fff;color:var(--accent);border:1px solid var(--accent)}
+  #gate .err{color:#c0392b;font-size:.9rem;min-height:1.2em;margin:6px 0 0}
+  .hint{font-size:.8rem;color:var(--muted);margin-top:12px}
+  /* nav */
+  nav{position:sticky;top:0;background:#fff8f3ee;backdrop-filter:blur(6px);border-bottom:1px solid var(--line);z-index:5}
+  nav .wrap{display:flex;gap:18px;align-items:center;height:54px;overflow-x:auto}
+  nav b{color:var(--accent);margin-right:auto;white-space:nowrap}
+  nav a{color:var(--fg);text-decoration:none;font-size:.95rem;white-space:nowrap}
+  /* hero */
+  header{text-align:center;padding:56px 0 30px}
+  header h1{font-size:clamp(2rem,6vw,3.4rem);margin:0;line-height:1.1}
+  header h1 span{color:var(--accent)}
+  header p{color:var(--muted);margin:10px 0 0}
+  .count{display:flex;justify-content:center;gap:12px;margin-top:22px;flex-wrap:wrap}
+  .count div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-width:74px}
+  .count b{display:block;font-size:1.5rem}
+  .count small{color:var(--muted)}
+  section{padding:40px 0;border-top:1px dashed var(--line)}
+  h2{margin:0 0 6px;font-size:1.5rem}
+  .sub{color:var(--muted);margin:0 0 20px}
+  /* gallery */
+  .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+  .ph{aspect-ratio:1;border-radius:12px;display:flex;flex-direction:column;justify-content:flex-end;padding:10px;color:#fff;font-weight:600;cursor:zoom-in;position:relative;overflow:hidden;border:0;text-align:left}
+  .ph .e{position:absolute;top:14px;left:12px;font-size:2.4rem}
+  .ph small{font-weight:400;opacity:.9}
+  #lightbox{position:fixed;inset:0;background:#000c;display:none;place-items:center;z-index:20}
+  #lightbox.on{display:grid}
+  #lightbox .big{width:min(560px,90vw);aspect-ratio:1;border-radius:16px;display:flex;flex-direction:column;justify-content:flex-end;padding:22px;color:#fff;font-size:1.3rem;font-weight:600;position:relative}
+  #lightbox .big .e{position:absolute;top:24px;left:22px;font-size:5rem}
+  /* games */
+  .games{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+  .card h3{margin:0 0 4px}
+  #balloons{height:230px;position:relative;overflow:hidden;border-radius:10px;background:linear-gradient(#e8f4ff,#fff);margin:10px 0}
+  .balloon{position:absolute;bottom:-70px;width:46px;height:58px;border-radius:50% 50% 48% 48%;border:0;animation:rise linear forwards}
+  .balloon::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:24px;background:#9998}
+  @keyframes rise{to{transform:translateY(-330px)}}
+  .quiz button{display:block;width:100%;text-align:left;margin:6px 0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+  .quiz button.ok{background:#e6f7ec;border-color:#5cb85c}
+  .quiz button.no{background:#fde8e8;border-color:#d9534f}
+  #scratch{position:relative;height:150px;border-radius:10px;overflow:hidden;margin-top:10px;background:linear-gradient(135deg,#fff0d6,#ffd6dc);display:grid;place-items:center;text-align:center;font-weight:600}
+  #scratch canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+  /* wishes */
+  #wishForm{display:grid;gap:10px;grid-template-columns:1fr;max-width:560px}
+  #wishForm input,#wishForm textarea{padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit}
+  .wishes{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:20px}
+  .wish{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;transform:rotate(var(--r))}
+  .wish p{margin:0 0 8px}
+  .wish small{color:var(--muted)}
+  footer{text-align:center;color:var(--muted);font-size:.85rem;padding:30px 0 50px}
+  .demo{background:#2a1f1d;color:#fff;font-size:.8rem;text-align:center;padding:6px}
+  #confetti{position:fixed;inset:0;pointer-events:none;z-index:30}
+</style>
+</head>
+<body>
+<div class="demo">Demo by Vaibhav Sharma, with made-up names and placeholder photos. Password: <b>riya25</b></div>
+
+<div id="gate">
+  <form id="gateForm" autocomplete="off">
+    <div style="font-size:2.6rem">🎂</div>
+    <h1>You're invited!</h1>
+    <p>This page is just for Riya's friends and family. Enter the password from your invite.</p>
+    <input id="pw" type="password" placeholder="Password" aria-label="Password" autofocus>
+    <button class="btn" style="width:100%">Come in</button>
+    <p class="err" id="err"></p>
+    <p class="hint">Demo password: riya25</p>
+  </form>
+</div>
+
+<canvas id="confetti"></canvas>
+
+<nav><div class="wrap">
+  <b>Riya turns 25 🎉</b>
+  <a href="#memories">Memories</a><a href="#games">Games</a><a href="#wishes">Wishes</a>
+</div></nav>
+
+<main class="wrap">
+  <header>
+    <h1>Happy Birthday, <span>Riya!</span></h1>
+    <p>25 years of laughs, chai and terrible puns. Here's to the next 25.</p>
+    <div class="count" id="count"></div>
+  </header>
+
+  <section id="memories">
+    <h2>Memories</h2>
+    <p class="sub">Tap any photo to open it.</p>
+    <div class="gallery" id="gallery"></div>
+  </section>
+
+  <section id="games">
+    <h2>Surprise games</h2>
+    <p class="sub">Play these before the cake gets cut.</p>
+    <div class="games">
+      <div class="card">
+        <h3>Pop 25 balloons</h3>
+        <small>Score: <b id="pops">0</b>/25</small>
+        <div id="balloons"></div>
+        <button class="btn" id="startPop">Start</button>
+      </div>
+      <div class="card quiz">
+        <h3>How well do you know Riya?</h3>
+        <small id="qnum"></small>
+        <p id="qtext" style="font-weight:600;margin:10px 0 4px"></p>
+        <div id="qopts"></div>
+        <p id="qres" style="margin:8px 0 0"></p>
+      </div>
+      <div class="card">
+        <h3>Scratch for a surprise</h3>
+        <small>Rub the card with your finger or mouse.</small>
+        <div id="scratch"><div>🎁 Riya's gift: a weekend trip to Rishikesh!<br><small style="font-weight:400">(booked by everyone here)</small></div><canvas></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="wishes">
+    <h2>Leave a wish</h2>
+    <p class="sub">Riya will read every one on her birthday.</p>
+    <form id="wishForm">
+      <input id="wname" placeholder="Your name" maxlength="40" required>
+      <textarea id="wtext" rows="3" placeholder="Your message" maxlength="400" required></textarea>
+      <div><button class="btn">Post wish</button></div>
+    </form>
+    <div class="wishes" id="wishList"></div>
+  </section>
+</main>
+<footer>Made with love by Riya's people · demo site</footer>
+
+<div id="lightbox" role="dialog" aria-modal="true"><div class="big" id="bigph"></div></div>
+
+<script>
+// ---------- password gate (demo) ----------
+// In the real site the password is checked on the server (or by Cloudflare Access / Netlify
+// password protection), so the photos are never sent to someone without the password.
+function h(s){let x=0;for(const c of s)x=(x*31+c.charCodeAt(0))>>>0;return x.toString(16).slice(-8).padStart(8,"0")}
+const gate=document.getElementById("gate");
+if(sessionStorage.getItem("in")==="1") gate.remove();
+document.getElementById("gateForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const v=document.getElementById("pw").value.trim();
+  if(h(v)===h("riya25")){sessionStorage.setItem("in","1");gate.remove();confetti();}
+  else document.getElementById("err").textContent="That's not it. Check your invite.";
+});
+
+// ---------- countdown ----------
+const bday=new Date();bday.setDate(bday.getDate()+3);bday.setHours(19,0,0,0);
+function tick(){
+  const d=Math.max(0,bday-new Date());
+  const parts=[["days",86400000],["hours",3600000],["mins",60000],["secs",1000]];
+  let r=d;document.getElementById("count").innerHTML=parts.map(([n,ms])=>{const v=Math.floor(r/ms);r-=v*ms;return `<div><b>${v}</b><small>${n}</small></div>`}).join("");
+}
+tick();setInterval(tick,1000);
+
+// ---------- gallery (placeholders stand in for real photos) ----------
+const mems=[["🏫","First day of school","2006"],["🎒","Goa trip with the gang","2019"],["🍰","The cake that fell","2021"],["🎓","Graduation day","2022"],["🏔️","Manali sunrise","2023"],["🐶","Meeting Bruno","2023"],["🎤","Karaoke night","2024"],["🌧️","Monsoon chai","2024"],["✈️","First solo flight","2025"],["💃","Cousin's sangeet","2025"]];
+const cols=["#e0566f","#f5a623","#5b8def","#41b883","#9b59b6","#ff7f50","#20b2aa","#d35400","#2c3e50","#c0392b"];
+const g=document.getElementById("gallery");
+mems.forEach(([e,t,y],i)=>{
+  const b=document.createElement("button");b.className="ph";
+  b.style.background=`linear-gradient(150deg,${cols[i]},${cols[(i+3)%cols.length]})`;
+  b.innerHTML=`<span class="e">${e}</span>${t}<small>${y}</small>`;
+  b.onclick=()=>{const bp=document.getElementById("bigph");bp.style.background=b.style.background;bp.innerHTML=b.innerHTML;document.getElementById("lightbox").classList.add("on")};
+  g.appendChild(b);
+});
+document.getElementById("lightbox").onclick=e=>e.currentTarget.classList.remove("on");
+
+// ---------- balloon game ----------
+let pops=0,timer=null;
+document.getElementById("startPop").onclick=()=>{
+  pops=0;document.getElementById("pops").textContent=0;clearInterval(timer);
+  const box=document.getElementById("balloons");box.innerHTML="";
+  timer=setInterval(()=>{
+    const b=document.createElement("button");b.className="balloon";b.setAttribute("aria-label","balloon");
+    b.style.left=Math.random()*(box.clientWidth-50)+"px";b.style.background=cols[Math.floor(Math.random()*cols.length)];
+    b.style.animationDuration=(2.5+Math.random()*2)+"s";
+    b.onclick=()=>{b.remove();pops++;document.getElementById("pops").textContent=pops;if(pops>=25){clearInterval(timer);box.innerHTML='<p style="text-align:center;margin-top:90px;font-weight:600">All 25 popped! 🎉</p>';confetti();}};
+    b.addEventListener("animationend",()=>b.remove());box.appendChild(b);
+  },450);
+};
+
+// ---------- quiz ----------
+const Q=[["What's Riya's go-to chai order?",["Masala, extra sugar","Green tea","Cutting chai, no sugar","Coffee, always"],2],
+         ["Which city does she want to live in?",["Mumbai","Bengaluru","Jaipur","Lisbon"],3],
+         ["Her karaoke song?",["Kal Ho Naa Ho","Tum Hi Ho","Dancing Queen","Senorita"],2],
+         ["Dog's name?",["Bruno","Simba","Coco","Tiger"],0]];
+let qi=0,score=0;
+function showQ(){
+  if(qi>=Q.length){document.getElementById("qtext").textContent="Done!";document.getElementById("qopts").innerHTML="";
+    document.getElementById("qres").textContent=`You got ${score}/${Q.length}. ${score===Q.length?"True best friend 🏆":"Riya is judging you a little."}`;document.getElementById("qnum").textContent="";if(score===Q.length)confetti();return;}
+  const [t,o,a]=Q[qi];document.getElementById("qnum").textContent=`Question ${qi+1} of ${Q.length}`;document.getElementById("qtext").textContent=t;
+  const box=document.getElementById("qopts");box.innerHTML="";
+  o.forEach((txt,i)=>{const b=document.createElement("button");b.textContent=txt;b.onclick=()=>{[...box.children].forEach(c=>c.disabled=true);b.classList.add(i===a?"ok":"no");if(i!==a)box.children[a].classList.add("ok");else score++;setTimeout(()=>{qi++;showQ()},900)};box.appendChild(b)});
+}
+showQ();
+
+// ---------- scratch card ----------
+(function(){
+  const wrap=document.getElementById("scratch"),c=wrap.querySelector("canvas"),x=c.getContext("2d");
+  function size(){c.width=wrap.clientWidth;c.height=wrap.clientHeight;x.fillStyle="#c9c3c0";x.fillRect(0,0,c.width,c.height);x.fillStyle="#8a817e";x.font="600 18px system-ui";x.textAlign="center";x.fillText("Scratch here ✨",c.width/2,c.height/2+6);x.globalCompositeOperation="destination-out";}
+  size();let down=false,done=false;
+  const pos=e=>{const r=c.getBoundingClientRect();const p=e.touches?e.touches[0]:e;return[p.clientX-r.left,p.clientY-r.top]};
+  const rub=e=>{if(!down)return;e.preventDefault();const[a,b]=pos(e);x.beginPath();x.arc(a,b,18,0,7);x.fill();
+    if(!done){const d=x.getImageData(0,0,c.width,c.height).data;let clear=0;for(let i=3;i<d.length;i+=40)if(d[i]===0)clear++;if(clear/(d.length/40)>.5){done=true;c.style.transition="opacity .5s";c.style.opacity=0;confetti();}}};
+  ["mousedown","touchstart"].forEach(ev=>c.addEventListener(ev,e=>{down=true;rub(e)}));
+  ["mouseup","mouseleave","touchend"].forEach(ev=>c.addEventListener(ev,()=>down=false));
+  ["mousemove","touchmove"].forEach(ev=>c.addEventListener(ev,rub,{passive:false}));
+})();
+
+// ---------- wishes (demo stores them in this browser; real site saves to a database) ----------
+const seed=[["Ananya","Happy birthday to the only person who laughs at my jokes. Love you!"],["Kabir bhaiya","25 already? Still remember you crying over Maggi. Have the best year!"],["Mom","My sunshine. Proud of you every single day. ❤️"]];
+function wishes(){return JSON.parse(localStorage.getItem("wishes")||"null")||seed}
+function render(){const l=document.getElementById("wishList");l.innerHTML="";
+  wishes().slice().reverse().forEach(([n,t],i)=>{const d=document.createElement("div");d.className="wish";d.style.setProperty("--r",((i%3)-1)*1.2+"deg");
+    const p=document.createElement("p");p.textContent=t;const s=document.createElement("small");s.textContent="— "+n;d.append(p,s);l.appendChild(d)});}
+render();
+document.getElementById("wishForm").addEventListener("submit",e=>{e.preventDefault();
+  const n=document.getElementById("wname").value.trim(),t=document.getElementById("wtext").value.trim();if(!n||!t)return;
+  const w=wishes();w.push([n,t]);localStorage.setItem("wishes",JSON.stringify(w));e.target.reset();render();confetti();});
+
+// ---------- confetti ----------
+function confetti(){
+  const c=document.getElementById("confetti"),x=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;
+  const ps=Array.from({length:140},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,vy:2+Math.random()*3,vx:-1+Math.random()*2,s:4+Math.random()*5,col:cols[Math.floor(Math.random()*cols.length)],r:Math.random()*6}));
+  let f=0;(function draw(){x.clearRect(0,0,c.width,c.height);ps.forEach(p=>{p.y+=p.vy;p.x+=p.vx;p.r+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.col;x.fillRect(-p.s/2,-p.s/2,p.s,p.s*1.6);x.restore()});if(++f<220)requestAnimationFrame(draw);else x.clearRect(0,0,c.width,c.height)})();
+}
+</script>
+</body>
+</html>
